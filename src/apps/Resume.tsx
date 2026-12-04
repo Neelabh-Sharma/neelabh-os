@@ -17,7 +17,7 @@ function WebResume() {
         <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1.5 text-[11.5px] text-[#445]">
           {config.contactEmail && <span>{config.contactEmail}</span>}
           <span>linkedin.com/in/-neelabh-sharma</span>
-          <span>github.com/NeelabhSharma</span>
+          <span>github.com/Neelabh-Sharma</span>
           <span>neelabhsharma20.netlify.app</span>
         </div>
       </header>

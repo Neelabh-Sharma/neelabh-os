@@ -13,6 +13,8 @@ export const APP_COMPONENTS: Record<AppId, LazyExoticComponent<ComponentType<App
   thispc: lazy(() => import('./ThisPC')),
   about: lazy(() => import('./About')),
   projects: lazy(() => import('./Projects')),
+  ai: lazy(() => import('./ai/AIStudio')),
+  games: lazy(() => import('./games/GameCenter')),
   terminal: lazy(() => import('./Terminal')),
   browser: lazy(() => import('./Browser')),
   github: lazy(() => import('./GitHub')),

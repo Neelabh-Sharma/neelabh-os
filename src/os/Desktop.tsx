@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from 'react';
-import { LuRefreshCw, LuSquareTerminal, LuPalette, LuImage, LuSun, LuMoon, LuCpu, LuSearch } from 'react-icons/lu';
-import { useOS, selectOpenIds, TASKBAR_H, WALLPAPERS } from '../store/os';
+import { LuRefreshCw, LuSquareTerminal, LuPalette, LuImage, LuSun, LuMoon, LuCpu, LuSearch, LuSparkles, LuGamepad2 } from 'react-icons/lu';
+import { useOS, selectOpenIds, TASKBAR_H, WALLPAPERS, type IconSize } from '../store/os';
 import { APP_META, DESKTOP_APPS, type AppId } from '../apps/meta';
 import { useViewport } from '../hooks/useViewport';
 import { asset } from '../config';
@@ -95,8 +95,16 @@ function WindowLayer() {
   );
 }
 
+const ICON_SIZES: Record<IconSize, { icon: number; row: number; label: string }> = {
+  small: { icon: 30, row: 74, label: 'Small icons' },
+  medium: { icon: 42, row: 92, label: 'Medium icons' },
+  large: { icon: 56, row: 118, label: 'Large icons' },
+};
+
 function DesktopIcons() {
   const selected = useOS((s) => s.selectedIcons);
+  const iconSize = useOS((s) => s.iconSize);
+  const size = ICON_SIZES[iconSize];
   const { openApp, selectIcons, openContext } = useOS.getState();
   const refs = useRef(new Map<AppId, HTMLButtonElement>());
   const lastPointer = useRef<string>('mouse');
@@ -151,10 +159,15 @@ function DesktopIcons() {
     const s = useOS.getState();
     const nextWp = WALLPAPERS[(WALLPAPERS.findIndex((w) => w.id === s.wallpaper) + 1) % WALLPAPERS.length];
     openContext(e.clientX, e.clientY, [
+      { label: 'View', heading: true },
+      ...(Object.keys(ICON_SIZES) as IconSize[]).map((k) => ({ label: ICON_SIZES[k].label, checked: s.iconSize === k, onSelect: () => s.setIconSize(k) })),
+      { divider: true },
       { label: 'Refresh', icon: <LuRefreshCw />, hint: 'F5', onSelect: () => { selectIcons([]); document.querySelectorAll<HTMLElement>('.desk-icon').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 18, easing: 'ease-out', fill: 'backwards' })); } },
       { divider: true },
       { label: 'Search', icon: <LuSearch />, hint: 'Ctrl+K', onSelect: () => s.setPanel('search') },
-      { label: 'Open Terminal', icon: <LuSquareTerminal />, hint: 'Ctrl+Alt+T', onSelect: () => s.openApp('terminal') },
+      { label: 'Open Terminal', icon: <LuSquareTerminal />, hint: 'Ctrl+Shift+T', onSelect: () => s.openApp('terminal') },
+      { label: 'Ask Neelabh AI', icon: <LuSparkles />, hint: 'Ctrl+Shift+A', onSelect: () => s.openApp('ai') },
+      { label: 'Play a game', icon: <LuGamepad2 />, hint: 'Ctrl+Shift+G', onSelect: () => s.openApp('games') },
       { divider: true },
       { label: `Next wallpaper (${nextWp.label})`, icon: <LuImage />, onSelect: () => s.cycleWallpaper() },
       { label: s.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', icon: s.theme === 'dark' ? <LuSun /> : <LuMoon />, onSelect: () => s.setTheme(s.theme === 'dark' ? 'light' : 'dark') },
@@ -173,8 +186,8 @@ function DesktopIcons() {
       onContextMenu={desktopMenu}
     >
       <div
-        className="absolute top-2 left-2 grid gap-1 pointer-events-none"
-        style={{ gridAutoFlow: 'column', gridTemplateRows: 'repeat(auto-fill, 86px)', bottom: 8 }}
+        className="absolute top-3 left-3 grid gap-x-1.5 gap-y-1 pointer-events-none content-start"
+        style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(auto-fill, ${size.row}px)`, bottom: 8 }}
         role="list"
         aria-label="Desktop"
       >
@@ -189,6 +202,7 @@ function DesktopIcons() {
             role="listitem"
             className="desk-icon pointer-events-auto"
             data-selected={selected.includes(id)}
+            data-size={iconSize}
             aria-label={`${APP_META[id].label} — ${APP_META[id].description}. Press Enter to open.`}
             onPointerDown={(e) => (lastPointer.current = e.pointerType)}
             onClick={(e) => {
@@ -214,7 +228,7 @@ function DesktopIcons() {
               ]);
             }}
           >
-            <AppIcon id={id} size={40} />
+            <AppIcon id={id} size={size.icon} />
             <span className="line-clamp-2">{APP_META[id].label}</span>
           </button>
         ))}
@@ -238,12 +252,13 @@ function usePanelDismiss() {
 
 export function Desktop() {
   const panel = useOS((s) => s.panel);
+  const wallpaper = useOS((s) => s.wallpaper);
   const openCount = useOS((s) => selectOpenIds(s).length);
   useShortcuts();
   usePanelDismiss();
 
   return (
-    <div className="fixed inset-0 overflow-hidden" data-open-windows={openCount}>
+    <div className="fixed inset-0 overflow-hidden" data-open-windows={openCount} style={{ ['--mica-img' as string]: `url(${asset(`wallpapers/${wallpaper}-mica.webp`)})` }}>
       <Wallpaper />
       <DesktopIcons />
       <WindowLayer />

@@ -17,14 +17,17 @@ function EntryIcon({ e }: { e: SearchEntry }) {
 }
 
 export function SearchPanel({ embedded = false, onLaunch }: { embedded?: boolean; onLaunch?: () => void }) {
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => useOS.getState().panelSeed);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const results = useMemo(() => search(q), [q]);
 
   useEffect(() => {
-    input.current?.focus();
+    const el = input.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
   }, []);
   useEffect(() => setActive(0), [q]);
   useEffect(() => {

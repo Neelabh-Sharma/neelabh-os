@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => {
     // Relative base so the build works from any path (root domain, subfolder, preview links).
     base: './',
     plugins: [react(), tailwindcss()],
+    server: {
+      // `npm run server` runs the API on :8787; the dev server forwards /api to it.
+      proxy: { '/api': { target: env.VITE_DEV_API_TARGET || 'http://localhost:8787', changeOrigin: true } },
+    },
     define: {
       // The Resume app enables preview/download/print only when the PDF is actually shipped.
       'import.meta.env.VITE_RESUME_AVAILABLE': JSON.stringify(resumeAvailable ? 'true' : ''),
@@ -21,7 +25,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       rollupOptions: {
         output: {
-          manualChunks: { react: ['react', 'react-dom'] },
+          manualChunks: { react: ['react', 'react-dom'], markdown: ['marked', 'dompurify', 'highlight.js/lib/core'] },
         },
       },
     },

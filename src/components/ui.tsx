@@ -1,6 +1,8 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode, type AnchorHTMLAttributes } from 'react';
 import { LuCheck, LuCopy, LuArrowUpRight, LuCircleAlert, LuRefreshCw } from 'react-icons/lu';
 import { cn, copyText } from '../lib/utils';
+import { AppIcon } from '../os/AppIcon';
+import type { AppId } from '../apps/meta';
 
 type Variant = 'default' | 'accent' | 'ghost';
 
@@ -92,10 +94,14 @@ export function Spinner({ className }: { className?: string }) {
   return <div className={cn('spinner', className)} role="status" aria-label="Loading" />;
 }
 
-export function AppLoading() {
+/** Window-content loading state: the app's own icon breathing over an indeterminate bar. */
+export function AppLoading({ id }: { id?: AppId }) {
   return (
-    <div className="h-full grid place-items-center">
-      <Spinner />
+    <div className="h-full grid place-items-center" role="status" aria-label="Loading">
+      <div className="flex flex-col items-center gap-4 w-40">
+        {id ? <AppIcon id={id} size={44} className="app-loading-icon" /> : <Spinner />}
+        <div className="progress-indeterminate w-full" />
+      </div>
     </div>
   );
 }

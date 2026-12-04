@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LuChevronUp, LuChevronDown, LuX, LuBellOff } from 'react-icons/lu';
+import { LuChevronUp, LuChevronDown, LuX, LuBellOff, LuMoon } from 'react-icons/lu';
+import { Toggle } from '../components/ui';
 import { useOS } from '../store/os';
 import { useClock } from '../hooks/useClock';
 import { AppIcon } from './AppIcon';
@@ -59,7 +60,8 @@ function Calendar() {
 
 export function NotificationCenter() {
   const notices = useOS((s) => s.notices);
-  const { clearNotices, removeNotice, markAllRead, openApp, setPanel } = useOS.getState();
+  const dnd = useOS((s) => s.dnd);
+  const { setDnd, clearNotices, removeNotice, markAllRead, openApp, setPanel } = useOS.getState();
   useClock(30000);
 
   useEffect(() => {
@@ -76,6 +78,14 @@ export function NotificationCenter() {
               Clear all
             </button>
           )}
+        </div>
+        <div className="mx-3 mb-3 card px-3 py-2.5 flex items-center gap-3">
+          <LuMoon size={15} className="text-fg-2" />
+          <span className="flex-1 min-w-0">
+            <span className="block text-[12.5px]">Do not disturb</span>
+            <span className="block text-[11px] text-fg-3">{dnd ? 'Banners are hidden; notifications still collect here' : 'Show notification banners'}</span>
+          </span>
+          <Toggle checked={dnd} onChange={setDnd} label="Do not disturb" />
         </div>
         <div className="scroll-area px-3 pb-3 max-h-[300px] flex flex-col gap-2">
           {notices.length === 0 && (

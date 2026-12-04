@@ -221,7 +221,8 @@ export default function MobileShell() {
         <NavButton label="Home" icon={<LuHouse size={20} />} active={!active && !sheet} onClick={goHome} />
         <NavButton label="Search" icon={<LuSearch size={20} />} active={sheet === 'search'} onClick={() => setSheet(sheet === 'search' ? null : 'search')} />
         <NavButton label="Projects" icon={<AppIcon id="projects" size={20} />} active={active === 'projects' && !sheet} onClick={() => launch('projects')} />
-        <NavButton label="Terminal" icon={<AppIcon id="terminal" size={20} />} active={active === 'terminal' && !sheet} onClick={() => launch('terminal')} />
+        <NavButton label="AI" icon={<AppIcon id="ai" size={20} />} active={active === 'ai' && !sheet} onClick={() => launch('ai')} />
+        <NavButton label="Games" icon={<AppIcon id="games" size={20} />} active={active === 'games' && !sheet} onClick={() => launch('games')} />
         <NavButton
           label={`Apps${openIds.length ? ` · ${openIds.length}` : ''}`}
           icon={<LuLayers size={20} />}

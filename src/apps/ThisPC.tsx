@@ -22,6 +22,7 @@ import type { AppProps } from './registry';
 import { useOS } from '../store/os';
 import { profile, education, experience, specializations, interests, achievements } from '../data/profile';
 import { useResume } from '../lib/resume';
+import { projects } from '../data/projects';
 import { AppIcon } from '../os/AppIcon';
 import { Avatar, Button, CopyButton, ExtLink, Tag } from '../components/ui';
 import { cn } from '../lib/utils';
@@ -67,7 +68,7 @@ function ContactPane() {
   const rows = [
     ...(profile.email ? [{ icon: <LuMail size={15} />, label: 'Email', value: profile.email, href: `mailto:${profile.email}` }] : []),
     { icon: <LuLinkedin size={15} />, label: 'LinkedIn', value: 'in/-neelabh-sharma', href: profile.links.linkedin },
-    { icon: <LuGithub size={15} />, label: 'GitHub', value: 'NeelabhSharma', href: profile.links.github },
+    { icon: <LuGithub size={15} />, label: 'GitHub', value: 'Neelabh-Sharma', href: profile.links.github },
     { icon: <LuGlobe size={15} />, label: 'Portfolio', value: 'neelabhsharma20.netlify.app', href: profile.links.portfolio },
   ];
   return (
@@ -219,7 +220,7 @@ export default function ThisPC({ params, nonce }: AppProps) {
                   <Folder label="Education" sub="M.Tech · NIT Jalandhar" onOpen={() => go('education')} />
                   <Folder label="Experience" sub="Eduspheria · 2023–2025" onOpen={() => go('experience')} />
                   <Folder label="Career interests" sub={`${interests.length} areas`} onOpen={() => go('interests')} />
-                  <Folder label="Projects" sub="5 projects" onOpen={() => openApp('projects')} />
+                  <Folder label="Projects" sub={`${projects.length} projects`} onOpen={() => openApp('projects')} />
                 </div>
               </section>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuPower, LuSearch, LuLock, LuRotateCw, LuChevronRight, LuSettings } from 'react-icons/lu';
+import { LuPower, LuSearch, LuLock, LuRotateCw, LuChevronRight, LuChevronLeft, LuSettings } from 'react-icons/lu';
 import { useOS } from '../store/os';
 import { APP_META, START_APPS } from '../apps/meta';
 import { projects } from '../data/projects';
@@ -11,7 +11,9 @@ import { play } from '../lib/sound';
 export function StartMenu() {
   const { openApp, setPanel, setPhase } = useOS.getState();
   const [power, setPower] = useState(false);
-  const first = useRef<HTMLButtonElement>(null);
+  const [view, setView] = useState<'pinned' | 'all'>('pinned');
+  const first = useRef<HTMLInputElement>(null);
+  const allApps = [...START_APPS].sort((a, b) => APP_META[a].title.localeCompare(APP_META[b].title));
 
   useEffect(() => {
     first.current?.focus();
@@ -32,19 +34,55 @@ export function StartMenu() {
         style={{ boxShadow: 'var(--shadow-flyout)', maxHeight: 'calc(100vh - 72px)' }}
       >
         <div className="px-8 pt-7 pb-2">
-          <button
-            type="button"
-            ref={first}
-            className="w-full h-9 rounded-full bg-card-2 border border-line-strong border-b-fg-3 flex items-center gap-3 px-4 text-fg-3 text-[13px] text-left hover:bg-card"
-            onClick={() => setPanel('search')}
-          >
-            <LuSearch size={15} /> Search apps, projects, skills… <span className="ml-auto kbd">Ctrl K</span>
-          </button>
+          <label className="relative block">
+            <span className="sr-only">Search</span>
+            <LuSearch size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-fg-3 pointer-events-none" />
+            <input
+              ref={first}
+              className="w-full h-9 rounded-full bg-card-2 border border-line-strong border-b-fg-3 pl-11 pr-16 text-[13px] outline-none placeholder:text-fg-3 focus:border-b-2 focus:border-b-accent"
+              placeholder="Type to search apps, projects, skills"
+              onChange={(e) => e.target.value && setPanel('search', e.target.value)}
+              aria-label="Search"
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 kbd pointer-events-none">Ctrl K</span>
+          </label>
         </div>
 
         <div className="flex-1 min-h-0 scroll-area px-8 pb-4">
+          {view === 'all' ? (
+            <div style={{ animation: 'flyout-right 0.2s cubic-bezier(0.1,0.9,0.2,1)' }}>
+              <div className="flex items-center justify-between mt-4 mb-2 pl-3">
+                <h2 className="text-[13.5px] font-semibold">All apps</h2>
+                <button type="button" className="btn h-7 text-[12px] px-2.5" onClick={() => setView('pinned')}>
+                  <LuChevronLeft size={14} /> Back
+                </button>
+              </div>
+              <div className="grid gap-0.5">
+                {allApps.map((id, i) => {
+                  const letter = APP_META[id].title[0].toUpperCase();
+                  const showLetter = i === 0 || APP_META[allApps[i - 1]].title[0].toUpperCase() !== letter;
+                  return (
+                    <div key={id}>
+                      {showLetter && <div className="text-[11.5px] font-semibold text-fg-3 px-3 pt-2 pb-1">{letter}</div>}
+                      <button type="button" onClick={() => launch(id)} className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-subtle-2 text-left">
+                        <AppIcon id={id} size={26} />
+                        <span className="min-w-0">
+                          <span className="block text-[13px]">{APP_META[id].title}</span>
+                          <span className="block text-[11.5px] text-fg-3 truncate">{APP_META[id].description}</span>
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+          <>
           <div className="flex items-center justify-between mt-4 mb-2 pl-3">
             <h2 className="text-[13.5px] font-semibold">Pinned</h2>
+            <button type="button" className="btn h-7 text-[12px] px-2.5" onClick={() => setView('all')}>
+              All apps <LuChevronRight size={14} />
+            </button>
           </div>
           <div className="grid grid-cols-3 min-[480px]:grid-cols-5 min-[600px]:grid-cols-6 gap-y-1">
             {START_APPS.map((id) => (
@@ -87,6 +125,8 @@ export function StartMenu() {
               </span>
             </button>
           </div>
+          </>
+          )}
         </div>
 
         <div className="h-16 shrink-0 border-t border-line bg-subtle flex items-center justify-between px-8 relative">

@@ -32,12 +32,14 @@ Recruiters and engineers explore real, working apps: a File-Explorer-style overv
 **Apps**
 | App | What it does |
 |---|---|
+| Neelabh AI Studio | Streaming chat with hosted LLMs (Groq, Gemini, any OpenAI-compatible API) through a secure backend: sessions, search, rename, Markdown + highlighted code, copy, regenerate, stop, clear, model picker, temperature, light/dark chat theme, labelled demo mode |
+| Game Center | Dashboard with original cover art and local records; Snake, 2048 (swipe + undo), Tic-Tac-Toe (2-player or CPU easy/medium/unbeatable hard), Memory (3 difficulties, timer, moves) |
 | This PC | Explorer-style overview: intro, specializations as drives, Education / Experience / Interests folders, working back/forward/up history, contact pane, resume button |
 | About Me | Summary, filterable skills, career timeline, engineering philosophy & interests |
-| Projects | 5 projects, filters (AI/ML, Full Stack, Backend, Research), search, grid/list views, detail pane |
+| Projects | 6 case studies (overview, problem, motivation, architecture diagrams, features, implementation, contribution, challenges/solutions, results), 6 category filters, search, grid/list |
 | Terminal | 20+ commands (`help`, `neofetch`, `projects 2`, `open github`, `theme light`, `cat about.txt`…), syntax highlighting, history (↑/↓), Tab completion, Ctrl+L / Ctrl+C, typo suggestions |
 | Browser | Start page with web search, quick links (Portfolio, GitHub, LinkedIn, Email), opens sites in a real tab |
-| GitHub | Live GitHub REST API: profile, stats, language breakdown, public-activity heatmap (events API, last 13 weeks), searchable/sortable repos; 30-min cache; rate-limit/offline errors handled |
+| GitHub | Live REST API for `Neelabh-Sharma`: profile, stat tiles, languages, repos (search/sort/filter); real contribution calendar when the backend has `GITHUB_TOKEN`, otherwise a labelled public-events heatmap; caching, skeletons, rate-limit errors |
 | Resume | PDF preview / download / print when the PDF is shipped; otherwise a clearly labelled, printable web summary |
 | Contact | Validated form, sending/success/error states; never claims to send without a configured service |
 | System Info | Live device info, FPS graph, uptime, page-load timing, shortcuts |
@@ -48,52 +50,79 @@ Recruiters and engineers explore real, working apps: a File-Explorer-style overv
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · Lucide icons (via `react-icons/lu`) + custom SVG app icons · a zustand-compatible store (`src/store/create.ts`, same `create()` API — swap the import for `zustand` if you prefer).
+React 19 · TypeScript · Vite · Tailwind CSS v4 · marked + highlight.js + DOMPurify (AI Studio) · Node.js + Express backend · Lucide icons (via `react-icons/lu`) + custom SVG app icons · a zustand-compatible store (`src/store/create.ts`, same `create()` API — swap the import for `zustand` if you prefer).
 
-Animations are CSS (keyframes + transitions), which keeps the bundle small and respects `prefers-reduced-motion`. No backend is required.
+Animations are CSS (keyframes + transitions), which keeps the bundle small and respects `prefers-reduced-motion`. The site works without a backend; the backend adds live AI and the contribution calendar.
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env      # optional, see below
-npm run dev               # http://localhost:5173
+cp .env.example .env      # add GROQ_API_KEY and/or GEMINI_API_KEY for live AI
+npm run dev:full          # API on :8787 + Vite on :5173 (Vite proxies /api)
 npm run build             # type-check + production build → dist/
-npm run preview
+npm start                 # Express serves dist/ and /api together on :8787
 ```
 
-Alternative single-file build (esbuild + Tailwind compiler, no Vite): `npm run build:standalone` → `dist-standalone/`.
+Frontend only: `npm run dev` (AI Studio runs in demo mode).
+
+## AI architecture
+
+```
+AI Studio (React)  ──GET /api/ai/config──▶  enabled providers & models (no secrets)
+                   ──POST /api/ai/chat──▶   validate · rate-limit · add system prompt
+                   ◀── Server-Sent Events ── provider adapter ──▶ Groq / Gemini / OpenAI-compatible
+```
+
+- `server/ai/core.mjs` — system prompt, provider config from env, validation, streaming parser, rate limiter.
+- `server/ai/node.mjs` — `(req, res)` handlers used by **Express** (`server/index.mjs`) and **Vercel** (`api/`).
+- `server/ai/web.mjs` — `Request → Response` handlers used by **Netlify Functions** (`netlify/functions/`).
+- Keys live only in server env vars. The browser never sees them. Model output is sanitised with DOMPurify.
+- With no provider key, AI Studio shows **Demo mode**: messages get a notice instead of an answer, and the sidebar examples are labelled as pre-written.
 
 ## Environment variables
 
-| Variable | Default | Purpose |
+Full list with comments in `.env.example`.
+
+| Variable | Where | Purpose |
 |---|---|---|
-| `VITE_CONTACT_EMAIL` | *(empty)* | Public email shown in Contact, Browser, Terminal, web resume. Empty = no email links shown. |
-| `VITE_CONTACT_ENDPOINT` | *(empty)* | URL receiving a JSON POST `{name,email,subject,message}` — e.g. a Formspree form `https://formspree.io/f/xxxx`. Empty = form offers "Open in email app" (if email is set) or points to LinkedIn. |
-| `VITE_RESUME_PATH` | `resume/Neelabh_Sharma_Resume.pdf` | PDF path inside `public/`. Its existence is detected at build time. |
-| `VITE_GITHUB_USERNAME` | `NeelabhSharma` | GitHub account shown in the GitHub app. |
+| `GROQ_API_KEY` / `GROQ_MODELS` | server | Enables Groq. Default models: `llama-3.3-70b-versatile`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant` |
+| `GEMINI_API_KEY` / `GEMINI_MODELS` | server | Enables Gemini (OpenAI-compatible endpoint). Default `gemini-3.8-flash` |
+| `OPENAI_API_KEY` + `OPENAI_MODELS` (+ `OPENAI_BASE_URL`, `OPENAI_LABEL`) | server | Any OpenAI-compatible API |
+| `AI_DEFAULT_PROVIDER`, `AI_DEFAULT_MODEL`, `AI_RATE_LIMIT` | server | Defaults and per-IP requests/minute (default 20) |
+| `GITHUB_TOKEN`, `GITHUB_USERNAME` | server | Real contribution calendar (public data, no scopes) |
+| `ALLOWED_ORIGINS`, `PORT` | server | CORS for a separate backend; Express port |
+| `VITE_API_BASE_URL` | build | Backend URL (default `/api`); `off` = static-only build |
+| `VITE_CONTACT_EMAIL`, `VITE_CONTACT_ENDPOINT` | build | Contact app |
+| `VITE_RESUME_PATH`, `VITE_GITHUB_USERNAME` | build | Resume PDF path; GitHub account (`Neelabh-Sharma`) |
+
+Model IDs change over time. Check your provider's model list and override `*_MODELS` if a default is retired.
 
 ## Content you should add / review
 
 1. **Resume PDF** → `public/resume/Neelabh_Sharma_Resume.pdf`, then rebuild.
 2. **Contact email + form endpoint** → set the two env vars in Netlify/Vercel.
-3. **Exact repo / demo links** → `src/data/projects.ts` (`repo`, `demo`). Until set, project buttons link to a search of the GitHub profile.
+3. **Exact repo / demo links** → `src/data/projects.ts` (`repo`, `demo`). Until set, project buttons search the GitHub profile.
+5. **Case-study narrative** — problem, motivation, contribution and challenge/solution text in `src/data/projects.ts` was written from the stack and features you provided. Check it matches what you actually did, and remove the "Manuscript under review" status if that's not accurate.
 4. **Philosophy & interests** text in `src/data/profile.ts` was written from the brief — edit to your own voice.
 
 All portfolio content lives in `src/data/`.
 
 ## Deploy
 
-**Netlify:** New site → import repo (build `npm run build`, publish `dist` — already in `netlify.toml`) → add env vars → deploy.
-**Vercel:** Import repo (framework Vite, config in `vercel.json`) → add env vars → deploy.
-**Any static host:** upload `dist/` (or `dist-standalone/`).
+**Vercel:** import the repo → add env vars (e.g. `GROQ_API_KEY`) → deploy. `api/` becomes the serverless backend automatically.
+**Netlify:** import the repo → add env vars → deploy. `netlify/functions/` serve `/api/*` with streaming.
+**Render / Railway / any Node host:** build `npm install && npm run build`, start `npm start`.
+**Static host only:** build with `VITE_API_BASE_URL=off` and upload `dist/` (AI Studio stays in demo mode), or point `VITE_API_BASE_URL` at a backend deployed elsewhere and set `ALLOWED_ORIGINS` there.
 
 ## Keyboard shortcuts
 
 | Action | Keys |
 |---|---|
 | Search | Ctrl/⌘ + K |
-| Terminal | Ctrl + Alt + T (Ctrl + Shift + T where the browser allows it) |
+| Terminal | Ctrl + Shift + T (or Ctrl + Alt + T) |
+| Game Center | Ctrl + Shift + G (or Ctrl + Alt + G) |
+| AI Studio | Ctrl + Shift + A (or Ctrl + Alt + A) |
 | Switch windows | Alt + \` (Alt + Tab where the browser allows it) |
 | Start menu | Win / ⌘ |
 | Close menu | Esc |

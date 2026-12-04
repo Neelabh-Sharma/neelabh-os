@@ -13,7 +13,7 @@ export const profile = {
     'Today my focus is applied AI: retrieval-augmented generation, LLM-based systems, deep learning and reinforcement learning — including research on sustainable multi-echelon inventory optimization.',
   ],
   links: {
-    github: 'https://github.com/NeelabhSharma',
+    github: 'https://github.com/Neelabh-Sharma',
     linkedin: 'https://linkedin.com/in/-neelabh-sharma',
     portfolio: 'https://neelabhsharma20.netlify.app',
   },

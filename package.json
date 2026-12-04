@@ -2,16 +2,23 @@
   "name": "neelabh-os",
   "private": true,
   "version": "1.0.0",
-  "description": "Neelabh Sharma — interactive Windows 11-style developer desktop portfolio",
+  "description": "Neelabh Sharma \u2014 interactive Windows 11-style developer desktop portfolio",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "node scripts/dev.mjs",
+    "server": "node server/index.mjs",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "start": "SERVE_STATIC=true node server/index.mjs",
     "build:standalone": "node scripts/build-standalone.mjs"
   },
   "dependencies": {
+    "dompurify": "^3.4.14",
+    "express": "^5.1.0",
+    "highlight.js": "^11.12.0",
+    "marked": "^18.0.10",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0"
@@ -27,6 +34,6 @@
     "vite": "^7.1.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.12"
   }
 }

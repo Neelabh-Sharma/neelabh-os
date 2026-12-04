@@ -62,6 +62,48 @@ export function AppIcon({ id, size = 32, className }: { id: AppId; size?: number
         <rect x="4" y="16" width="40" height="1.2" fill="#fff" opacity="0.6" />
       </>
     ),
+    ai: (
+      <>
+        <defs>
+          <linearGradient id={g('ai')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#38bdf8" />
+            <stop offset="0.5" stopColor="#6366f1" />
+            <stop offset="1" stopColor="#a855f7" />
+          </linearGradient>
+          <radialGradient id={g('aig')} cx="0.3" cy="0.2" r="0.9">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="5" y="5" width="38" height="38" rx="10" fill={u('ai')} />
+        <rect x="5" y="5" width="38" height="38" rx="10" fill={u('aig')} />
+        <path d="M24 11 C25.2 18.5 29.5 22.8 37 24 C29.5 25.2 25.2 29.5 24 37 C22.8 29.5 18.5 25.2 11 24 C18.5 22.8 22.8 18.5 24 11Z" fill="#fff" />
+        <path d="M34.5 10.5 c.4 2.3 1.7 3.6 4 4 c-2.3.4-3.6 1.7-4 4 c-.4-2.3-1.7-3.6-4-4 c2.3-.4 3.6-1.7 4-4z" fill="#fff" opacity="0.85" />
+        <rect x="5.5" y="5.5" width="37" height="37" rx="9.5" fill="none" stroke="#fff" strokeOpacity="0.25" />
+      </>
+    ),
+    games: (
+      <>
+        <defs>
+          <linearGradient id={g('gm')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f472b6" />
+            <stop offset="0.55" stopColor="#a855f7" />
+            <stop offset="1" stopColor="#6d28d9" />
+          </linearGradient>
+          <linearGradient id={g('gms')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.3" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M14 13 h20 c6.5 0 9.6 4.8 10.6 12.4 l.9 6.8 c.6 4.6-2.2 8-5.8 8-2.4 0-4-1.3-5.4-3.4 L32 33 H16 l-2.3 3.8 C12.3 38.9 10.7 40.2 8.3 40.2 4.7 40.2 1.9 36.8 2.5 32.2 l.9-6.8 C4.4 17.8 7.5 13 14 13z" fill={u('gm')} />
+        <path d="M14 13 h20 c6.5 0 9.6 4.8 10.6 12.4 l.5 3.6 H2.9 l.5-3.6 C4.4 17.8 7.5 13 14 13z" fill={u('gms')} />
+        <path d="M13 21.5 v7 M9.5 25 h7" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="32.5" cy="22.5" r="2.1" fill="#fff" />
+        <circle cx="37" cy="27" r="2.1" fill="#fff" opacity="0.85" />
+        <circle cx="28" cy="27" r="2.1" fill="#fff" opacity="0.85" />
+        <circle cx="32.5" cy="31.5" r="2.1" fill="#fff" opacity="0.7" />
+      </>
+    ),
     terminal: (
       <>
         <defs>

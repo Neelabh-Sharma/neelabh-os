@@ -14,7 +14,7 @@ export function mruWindows() {
 /**
  * Global keyboard shortcuts.
  *  Ctrl/⌘+K            search
- *  Ctrl+Shift+T         terminal (most browsers reserve this — Ctrl+Alt+T always works)
+ *  Ctrl+Shift+T / G / A Terminal, Game Center, AI Studio (Ctrl+Alt+… works where the browser keeps a combo)
  *  Esc                  close the active menu / flyout
  *  Alt+Tab / Alt+`      window switcher (browsers usually keep Alt+Tab for the OS)
  *  Win / ⌘ (alone)      Start menu
@@ -34,10 +34,12 @@ export function useShortcuts() {
         s.togglePanel('search');
         return;
       }
-      if ((e.ctrlKey && e.shiftKey && key === 't') || (e.ctrlKey && e.altKey && key === 't')) {
+      // App launchers: Ctrl+Shift+<key>, with Ctrl+Alt+<key> as a fallback for keys the browser keeps.
+      const launcher = { t: 'terminal', g: 'games', a: 'ai' } as const;
+      if (e.ctrlKey && (e.shiftKey || e.altKey) && key in launcher) {
         e.preventDefault();
         play('open');
-        s.openApp('terminal');
+        s.openApp(launcher[key as keyof typeof launcher]);
         return;
       }
       if (e.key === 'Meta' || e.key === 'OS') {

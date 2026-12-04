@@ -6,10 +6,14 @@ const clean = (v: string | undefined) => (v ?? '').trim();
 export const config = {
   contactEmail: clean(env.VITE_CONTACT_EMAIL),
   contactEndpoint: clean(env.VITE_CONTACT_ENDPOINT),
+  /** Base URL of the backend (AI + GitHub helpers). Defaults to same-origin /api. */
+  apiBase: (clean(env.VITE_API_BASE_URL) || '/api').replace(/\/$/, ''),
+  /** VITE_API_BASE_URL=off builds a static-only site that never calls a backend (AI Studio starts in demo mode). */
+  backendEnabled: !['off', 'none', 'false'].includes(clean(env.VITE_API_BASE_URL).toLowerCase()),
   resumePath: clean(env.VITE_RESUME_PATH) || 'resume/Neelabh_Sharma_Resume.pdf',
   /** Set automatically at build time by checking whether the PDF exists in /public. */
   resumeAvailable: clean(env.VITE_RESUME_AVAILABLE) === 'true',
-  githubUser: clean(env.VITE_GITHUB_USERNAME) || 'NeelabhSharma',
+  githubUser: clean(env.VITE_GITHUB_USERNAME) || 'Neelabh-Sharma',
   baseUrl: env.BASE_URL || './',
   isDev: Boolean(env.DEV),
   /** True when built for a sandboxed host where print dialogs and downloads are blocked. */

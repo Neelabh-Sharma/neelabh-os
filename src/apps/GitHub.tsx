@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LuStar, LuGitFork, LuUsers, LuMapPin, LuLink, LuBookMarked, LuSearch, LuRefreshCw, LuExternalLink, LuGithub, LuClock } from 'react-icons/lu';
+import { LuStar, LuGitFork, LuUsers, LuUserPlus, LuCalendarDays, LuMapPin, LuLink, LuBookMarked, LuSearch, LuRefreshCw, LuExternalLink, LuGithub, LuClock } from 'react-icons/lu';
 import type { AppProps } from './registry';
 import { config } from '../config';
 import { storage } from '../lib/storage';
@@ -154,7 +154,7 @@ function Activity({ events }: { events: GHEvent[] }) {
   }, [events]);
 
   const level = (n: number) => (n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4)));
-  const shades = ['var(--subtle-2)', 'color-mix(in srgb, #2ea043 35%, transparent)', 'color-mix(in srgb, #2ea043 60%, transparent)', 'color-mix(in srgb, #2ea043 82%, transparent)', '#2ea043'];
+  const shades = SHADES;
 
   return (
     <div className="card p-4">
@@ -194,6 +194,95 @@ function Activity({ events }: { events: GHEvent[] }) {
           ))}
           More
         </span>
+      </div>
+    </div>
+  );
+}
+
+const SHADES = ['var(--subtle-2)', 'color-mix(in srgb, var(--accent) 32%, transparent)', 'color-mix(in srgb, var(--accent) 55%, transparent)', 'color-mix(in srgb, var(--accent) 78%, transparent)', 'var(--accent)'];
+
+interface Calendar {
+  total: number;
+  days: { date: string; count: number }[];
+}
+
+/**
+ * Real contribution calendar when the backend has a GitHub token (GraphQL);
+ * otherwise falls back to the public-events heatmap, labelled as such.
+ */
+function ContributionCalendar({ events }: { events: GHEvent[] | null }) {
+  const [cal, setCal] = useState<Calendar | null | 'unavailable'>(null);
+  useEffect(() => {
+    let alive = true;
+    if (!config.backendEnabled) {
+      setCal('unavailable');
+      return;
+    }
+    const cached = storage.session.get<Calendar>(`${CACHE_KEY}:calendar`);
+    if (cached) {
+      setCal(cached);
+      return;
+    }
+    fetch(`${config.apiBase}/github/contributions`, { signal: AbortSignal.timeout(10000) })
+      .then(async (r) => {
+        if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) throw new Error(String(r.status));
+        const j = (await r.json()) as Calendar & { available?: boolean };
+        if (j.available === false || !Array.isArray(j.days)) throw new Error('unavailable');
+        storage.session.set(`${CACHE_KEY}:calendar`, j);
+        if (alive) setCal(j);
+      })
+      .catch(() => alive && setCal('unavailable'));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const weeks = useMemo(() => {
+    if (!cal || cal === 'unavailable') return [];
+    const out: { date: string; count: number }[][] = [];
+    let week: { date: string; count: number }[] = [];
+    cal.days.forEach((d) => {
+      const dow = new Date(`${d.date}T00:00:00`).getDay();
+      if (dow === 0 && week.length) {
+        out.push(week);
+        week = [];
+      }
+      week.push(d);
+    });
+    if (week.length) out.push(week);
+    return out;
+  }, [cal]);
+
+  if (cal === null) return <div className="skeleton h-36" />;
+  if (cal === 'unavailable') return events ? <Activity events={events} /> : null;
+
+  const max = Math.max(1, ...cal.days.map((d) => d.count));
+  const level = (n: number) => (n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4)));
+  return (
+    <div className="card p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <h3 className="text-[13px] font-semibold flex items-center gap-2">
+          <LuCalendarDays size={15} className="text-accent" /> {cal.total.toLocaleString()} contributions in the last year
+        </h3>
+        <span className="text-[11.5px] text-fg-3">GitHub contribution calendar</span>
+      </div>
+      <div className="overflow-x-auto pb-1">
+        <div className="flex gap-[3px] w-fit">
+          {weeks.map((w, i) => (
+            <div key={i} className="flex flex-col gap-[3px]" style={{ paddingTop: i === 0 ? (7 - w.length) * 14 : 0 }}>
+              {w.map((d) => (
+                <div key={d.date} className="w-[11px] h-[11px] rounded-[3px]" style={{ background: SHADES[level(d.count)] }} title={`${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T00:00:00`).toLocaleDateString()}`} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-end gap-1 mt-2 text-[11.5px] text-fg-3">
+        Less
+        {SHADES.map((s) => (
+          <span key={s} className="w-[11px] h-[11px] rounded-[3px]" style={{ background: s }} />
+        ))}
+        More
       </div>
     </div>
   );
@@ -373,18 +462,25 @@ export default function GitHub(_: AppProps) {
               </div>
             ) : data && tab === 'overview' ? (
               <div className="grid gap-4">
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 @[640px]:grid-cols-4 gap-3">
                   {[
-                    { k: 'Public repos', v: data.user.public_repos },
-                    { k: 'Stars on own repos', v: stars },
-                    { k: 'Languages', v: languages.list.length },
+                    { k: 'Repositories', v: data.user.public_repos, icon: LuBookMarked, c: '#8b5cf6' },
+                    { k: 'Stars earned', v: stars, icon: LuStar, c: '#f472b6' },
+                    { k: 'Followers', v: data.user.followers, icon: LuUsers, c: '#38bdf8' },
+                    { k: 'Following', v: data.user.following, icon: LuUserPlus, c: '#34d399' },
                   ].map((s) => (
-                    <div key={s.k} className="card p-3">
-                      <div className="text-[20px] font-semibold leading-tight">{s.v}</div>
-                      <div className="text-[11.5px] text-fg-2">{s.k}</div>
+                    <div key={s.k} className="card p-3 flex items-center gap-3">
+                      <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: `color-mix(in srgb, ${s.c} 18%, transparent)`, color: s.c }}>
+                        <s.icon size={18} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[20px] font-semibold leading-tight tabular-nums">{s.v}</span>
+                        <span className="block text-[11.5px] text-fg-2 truncate">{s.k}</span>
+                      </span>
                     </div>
                   ))}
                 </div>
+                <ContributionCalendar events={data.events} />
 
                 {languages.total > 0 && (
                   <div className="card p-4">
@@ -409,7 +505,6 @@ export default function GitHub(_: AppProps) {
                   </div>
                 )}
 
-                {data.events ? <Activity events={data.events} /> : null}
 
                 <div>
                   <div className="flex items-center justify-between mb-2">

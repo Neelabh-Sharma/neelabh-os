@@ -366,7 +366,7 @@ export default function Terminal({ mobile }: AppProps) {
         openExternal(profile.links.github);
         out = (
           <span>
-            Opening <A href={profile.links.github}>github.com/NeelabhSharma</A> in a new tab…
+            Opening <A href={profile.links.github}>github.com/Neelabh-Sharma</A> in a new tab…
           </span>
         );
         break;

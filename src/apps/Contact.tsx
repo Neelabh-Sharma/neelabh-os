@@ -127,7 +127,7 @@ export default function Contact(_: AppProps) {
   const channels = [
     ...(email ? [{ icon: <LuMail size={18} />, label: 'Email', value: email, href: `mailto:${email}`, copy: email, color: '#0f6cbd' }] : []),
     { icon: <LuLinkedin size={18} />, label: 'LinkedIn', value: 'in/-neelabh-sharma', href: profile.links.linkedin, copy: profile.links.linkedin, color: '#0a66c2' },
-    { icon: <LuGithub size={18} />, label: 'GitHub', value: 'NeelabhSharma', href: profile.links.github, copy: profile.links.github, color: '#6e7681' },
+    { icon: <LuGithub size={18} />, label: 'GitHub', value: 'Neelabh-Sharma', href: profile.links.github, copy: profile.links.github, color: '#6e7681' },
     { icon: <LuGlobe size={18} />, label: 'Portfolio', value: 'neelabhsharma20.netlify.app', href: profile.links.portfolio, copy: profile.links.portfolio, color: '#0e7490' },
   ];
 

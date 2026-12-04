@@ -65,7 +65,7 @@ export default function Browser(_: AppProps) {
 
   const links = [
     { icon: <LuGlobe size={22} />, title: 'Portfolio', sub: 'neelabhsharma20.netlify.app', url: profile.links.portfolio, color: 'linear-gradient(135deg,#14b8a6,#0e7490)' },
-    { icon: <LuGithub size={22} />, title: 'GitHub', sub: 'github.com/NeelabhSharma', url: profile.links.github, color: 'linear-gradient(135deg,#3d444d,#161b22)' },
+    { icon: <LuGithub size={22} />, title: 'GitHub', sub: 'github.com/Neelabh-Sharma', url: profile.links.github, color: 'linear-gradient(135deg,#3d444d,#161b22)' },
     { icon: <LuLinkedin size={22} />, title: 'LinkedIn', sub: 'in/-neelabh-sharma', url: profile.links.linkedin, color: 'linear-gradient(135deg,#2d8fd5,#0a5a9c)' },
   ];
 

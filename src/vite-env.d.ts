@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_RESUME_PATH?: string;
   readonly VITE_RESUME_AVAILABLE?: string;
   readonly VITE_GITHUB_USERNAME?: string;
+  readonly VITE_API_BASE_URL?: string;
   readonly VITE_SANDBOXED?: string;
 }
 

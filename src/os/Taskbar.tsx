@@ -1,5 +1,5 @@
-import type { MouseEvent as RMouseEvent } from 'react';
-import { LuSearch, LuWifi, LuWifiOff, LuVolume2, LuVolumeX, LuBatteryFull, LuBatteryMedium, LuBatteryLow, LuBatteryCharging, LuBell } from 'react-icons/lu';
+import { useEffect, useRef, useState, type MouseEvent as RMouseEvent } from 'react';
+import { LuSearch, LuWifi, LuWifiOff, LuVolume2, LuVolumeX, LuBatteryFull, LuBatteryMedium, LuBatteryLow, LuBatteryCharging, LuBell, LuX } from 'react-icons/lu';
 import { useOS, selectOpenIds, TASKBAR_H } from '../store/os';
 import { APP_META, PINNED_APPS, type AppId } from '../apps/meta';
 import { useClock } from '../hooks/useClock';
@@ -13,9 +13,26 @@ function TaskbarApp({ id }: { id: AppId }) {
   const running = !!win && win.status === 'open';
   const { taskbarActivate, openContext, closeApp, minimize, focus, openApp } = useOS.getState();
   const meta = APP_META[id];
+  const [launching, setLaunching] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const hoverTimer = useRef(0);
+  const wasRunning = useRef(running);
+
+  // Bounce the icon when its app starts, like the Windows taskbar.
+  useEffect(() => {
+    if (running && !wasRunning.current) {
+      setLaunching(true);
+      const t = window.setTimeout(() => setLaunching(false), 600);
+      wasRunning.current = running;
+      return () => clearTimeout(t);
+    }
+    wasRunning.current = running;
+  }, [running]);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   const menu = (e: RMouseEvent) => {
     e.preventDefault();
+    setPreview(false);
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     openContext(rect.left, rect.top - 8, [
       { label: meta.title, icon: <AppIcon id={id} size={16} />, onSelect: () => (running ? focus(id) : openApp(id)) },
@@ -30,22 +47,65 @@ function TaskbarApp({ id }: { id: AppId }) {
   };
 
   return (
-    <button
-      type="button"
-      className="tb-btn tip"
-      data-tip={meta.title}
-      data-active={running && focused && !win!.minimized}
-      aria-label={`${meta.title}${running ? (win!.minimized ? ' (minimized)' : ' (running)') : ''}`}
-      aria-pressed={running && focused}
-      onClick={() => {
-        if (!running) play('open');
-        taskbarActivate(id);
+    <div
+      className="relative"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(hoverTimer.current);
+        hoverTimer.current = window.setTimeout(() => setPreview(true), 450);
       }}
-      onContextMenu={menu}
+      onPointerLeave={() => {
+        clearTimeout(hoverTimer.current);
+        setPreview(false);
+      }}
     >
-      <AppIcon id={id} size={24} />
-      {running && <span className="tb-ind" data-focused={focused && !win!.minimized} />}
-    </button>
+      <button
+        type="button"
+        className={`tb-btn ${running ? '' : 'tip'}`}
+        data-tip={running ? undefined : meta.title}
+        data-active={running && focused && !win!.minimized}
+        data-launching={launching}
+        aria-label={`${meta.title}${running ? (win!.minimized ? ' (minimized)' : ' (running)') : ''}`}
+        aria-pressed={running && focused}
+        onClick={() => {
+          setPreview(false);
+          if (!running) play('open');
+          taskbarActivate(id);
+        }}
+        onContextMenu={menu}
+      >
+        <AppIcon id={id} size={24} />
+        {running && <span className="tb-ind" data-focused={focused && !win!.minimized} />}
+      </button>
+      {running && preview && (
+        <div
+          className="absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 w-56 acrylic-strong rounded-lg p-2 z-10"
+          style={{ boxShadow: 'var(--shadow-flyout)', animation: 'pop 0.16s cubic-bezier(0.1,0.9,0.2,1)' }}
+          role="tooltip"
+        >
+          <div className="flex items-center gap-2 px-1 pb-2">
+            <AppIcon id={id} size={16} />
+            <span className="text-[12px] truncate flex-1">{meta.title}</span>
+            <button type="button" aria-label={`Close ${meta.title}`} className="w-6 h-6 grid place-items-center rounded hover:bg-[#c42b1c] hover:text-white text-fg-2" onClick={() => { setPreview(false); closeApp(id); }}>
+              <LuX size={13} />
+            </button>
+          </div>
+          <button
+            type="button"
+            className="w-full h-24 rounded-md border border-line bg-subtle grid place-items-center hover:border-accent"
+            onClick={() => {
+              setPreview(false);
+              focus(id);
+            }}
+          >
+            <span className="flex flex-col items-center gap-1.5">
+              <AppIcon id={id} size={34} />
+              <span className="text-[11px] text-fg-3">{win!.minimized ? 'Minimized — click to restore' : focused ? 'Active window' : 'Click to switch'}</span>
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

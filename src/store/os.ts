@@ -33,6 +33,10 @@ export interface MenuItem {
   danger?: boolean;
   disabled?: boolean;
   divider?: boolean;
+  /** Shows a check mark (radio-style options such as icon size). */
+  checked?: boolean;
+  /** Non-interactive group heading. */
+  heading?: boolean;
   onSelect?: () => void;
 }
 
@@ -48,6 +52,7 @@ export interface Notice {
 
 export type Panel = 'start' | 'search' | 'notifications' | 'quick' | null;
 export type Phase = 'boot' | 'desktop' | 'locked';
+export type IconSize = 'small' | 'medium' | 'large';
 
 export const ACCENTS = {
   blue: { label: 'Blue', dark: '#4cc2ff', light: '#005fb8' },
@@ -55,10 +60,13 @@ export const ACCENTS = {
   violet: { label: 'Violet', dark: '#b4a0ff', light: '#5b45c9' },
   rose: { label: 'Rose', dark: '#ff8fa8', light: '#b4234a' },
   amber: { label: 'Amber', dark: '#ffc26b', light: '#9a5b00' },
+  emerald: { label: 'Emerald', dark: '#4ade9b', light: '#0b7a4b' },
 } as const;
 export type AccentId = keyof typeof ACCENTS;
 
 export const WALLPAPERS = [
+  { id: 'midnight', label: 'Midnight', theme: 'dark' },
+  { id: 'aurora', label: 'Aurora', theme: 'dark' },
   { id: 'bloom', label: 'Bloom', theme: 'dark' },
   { id: 'tide', label: 'Tide', theme: 'dark' },
   { id: 'dusk', label: 'Dusk', theme: 'dark' },
@@ -87,6 +95,11 @@ interface OSState {
   toasts: string[];
   selectedIcons: AppId[];
   switcher: { open: boolean; index: number };
+  iconSize: IconSize;
+  /** Do not disturb: notifications go to the center without a toast. */
+  dnd: boolean;
+  /** Text to pre-fill when a panel opens (e.g. typing in Start opens Search). */
+  panelSeed: string;
 
   setPhase: (p: Phase) => void;
   openApp: (id: AppId, params?: Record<string, string>) => void;
@@ -97,7 +110,9 @@ interface OSState {
   setRect: (id: AppId, r: Partial<Rect> & { maximized?: boolean; snap?: Snap }) => void;
   taskbarActivate: (id: AppId) => void;
   showDesktop: () => void;
-  setPanel: (p: Panel) => void;
+  setPanel: (p: Panel, seed?: string) => void;
+  setIconSize: (s: IconSize) => void;
+  setDnd: (on: boolean) => void;
   togglePanel: (p: Exclude<Panel, null>) => void;
   openContext: (x: number, y: number, items: MenuItem[]) => void;
   closeContext: () => void;
@@ -134,15 +149,15 @@ function initialRect(id: AppId, openCount: number): Rect {
   return { x: Math.min(x, vw - w - 8), y: Math.min(y, vh - h - 8), w, h };
 }
 
-const saved = storage.get<{ theme?: 'dark' | 'light'; accent?: AccentId; wallpaper?: WallpaperId; sound?: boolean; volume?: number }>('neelabh-os:prefs', {});
+const saved = storage.get<{ theme?: 'dark' | 'light'; accent?: AccentId; wallpaper?: WallpaperId; sound?: boolean; volume?: number; iconSize?: IconSize; dnd?: boolean }>('neelabh-os:prefs', {});
 
 let noticeSeq = 0;
 const closeTimers = new Map<AppId, number>();
 
 export const useOS = create<OSState>((set, get) => {
   const persist = () => {
-    const { theme, accent, wallpaper, sound, volume } = get();
-    storage.set('neelabh-os:prefs', { theme, accent, wallpaper, sound, volume });
+    const { theme, accent, wallpaper, sound, volume, iconSize, dnd } = get();
+    storage.set('neelabh-os:prefs', { theme, accent, wallpaper, sound, volume, iconSize, dnd });
   };
 
   const topVisible = (exclude?: AppId): AppId | null => {
@@ -163,13 +178,16 @@ export const useOS = create<OSState>((set, get) => {
     snapPreview: null,
     theme: saved.theme ?? 'dark',
     accent: saved.accent && saved.accent in ACCENTS ? saved.accent : 'blue',
-    wallpaper: saved.wallpaper ?? 'bloom',
+    wallpaper: saved.wallpaper && WALLPAPERS.some((w) => w.id === saved.wallpaper) ? saved.wallpaper : 'midnight',
     sound: saved.sound ?? false,
     volume: saved.volume ?? 0.5,
     notices: [],
     toasts: [],
     selectedIcons: [],
     switcher: { open: false, index: 0 },
+    iconSize: saved.iconSize ?? 'medium',
+    dnd: saved.dnd ?? false,
+    panelSeed: '',
 
     setPhase: (phase) => set({ phase, panel: null, context: null, ...(phase === 'boot' ? { bootedAt: Date.now() } : {}) }),
 
@@ -284,8 +302,16 @@ export const useOS = create<OSState>((set, get) => {
       if (!anyVisible) set({ focused: topVisible() });
     },
 
-    setPanel: (panel) => set({ panel, context: null }),
-    togglePanel: (p) => set({ panel: get().panel === p ? null : p, context: null }),
+    setPanel: (panel, seed = '') => set({ panel, context: null, panelSeed: seed }),
+    togglePanel: (p) => set({ panel: get().panel === p ? null : p, context: null, panelSeed: '' }),
+    setIconSize: (iconSize) => {
+      set({ iconSize });
+      persist();
+    },
+    setDnd: (dnd) => {
+      set({ dnd });
+      persist();
+    },
     openContext: (x, y, items) => set({ context: { x, y, items }, panel: null }),
     closeContext: () => set({ context: null }),
     setSnapPreview: (snapPreview) => {
@@ -322,6 +348,10 @@ export const useOS = create<OSState>((set, get) => {
     notify: (n) => {
       const id = `n${++noticeSeq}`;
       const notice: Notice = { ...n, id, time: Date.now(), read: false };
+      if (get().dnd) {
+        set({ notices: [notice, ...get().notices].slice(0, 30) });
+        return;
+      }
       set({ notices: [notice, ...get().notices].slice(0, 30), toasts: [...get().toasts, id] });
       window.setTimeout(() => get().dismissToast(id), 6500);
     },

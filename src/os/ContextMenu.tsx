@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
+import { LuCheck } from 'react-icons/lu';
 import { useOS } from '../store/os';
 import { cn } from '../lib/utils';
 
@@ -58,11 +59,16 @@ export function ContextMenu() {
       {menu.items.map((it, i) =>
         it.divider ? (
           <div key={i} className="h-px bg-line-strong my-1 mx-1" role="separator" />
+        ) : it.heading ? (
+          <div key={i} className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-fg-3">
+            {it.label}
+          </div>
         ) : (
           <button
             key={i}
             type="button"
-            role="menuitem"
+            role={it.checked !== undefined ? 'menuitemradio' : 'menuitem'}
+            aria-checked={it.checked}
             disabled={it.disabled}
             className={cn('w-full flex items-center gap-3 h-8 px-2.5 rounded-[5px] text-left outline-none', it.disabled ? 'text-fg-3 text-[12px] h-auto py-1.5 leading-snug' : 'hover:bg-subtle-2 focus:bg-subtle-2', it.danger && 'text-bad')}
             onClick={() => {
@@ -70,7 +76,11 @@ export function ContextMenu() {
               it.onSelect?.();
             }}
           >
-            {it.icon !== undefined && <span className="w-4 grid place-items-center text-fg-2 [&>svg]:w-4 [&>svg]:h-4">{it.icon}</span>}
+            {it.checked !== undefined ? (
+              <span className="w-4 grid place-items-center text-accent">{it.checked ? <LuCheck size={15} /> : null}</span>
+            ) : (
+              it.icon !== undefined && <span className="w-4 grid place-items-center text-fg-2 [&>svg]:w-4 [&>svg]:h-4">{it.icon}</span>
+            )}
             <span className="flex-1 truncate">{it.label}</span>
             {it.hint && <span className="text-[11.5px] text-fg-3">{it.hint}</span>}
           </button>

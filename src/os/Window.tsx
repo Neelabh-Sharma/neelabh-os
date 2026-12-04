@@ -27,6 +27,9 @@ function applyStyle(el: HTMLElement | null, r: Rect) {
   el.style.transform = `translate3d(${r.x}px, ${r.y}px, 0)`;
   el.style.width = `${r.w}px`;
   el.style.height = `${r.h}px`;
+  // Keep the Mica sample aligned with the wallpaper behind the window.
+  el.style.setProperty('--mx', `${-r.x}px`);
+  el.style.setProperty('--my', `${-r.y}px`);
 }
 
 const Glyph = {
@@ -210,7 +213,7 @@ export const Window = memo(function Window({ id }: { id: AppId }) {
     <div
       ref={ref}
       className={`win-shell ${animGeo ? 'animate-geometry' : ''} ${settled ? 'settled' : ''}`}
-      style={{ transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`, width: rect.w, height: rect.h, zIndex: win.z }}
+      style={{ transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`, width: rect.w, height: rect.h, zIndex: win.z, ['--mx' as string]: `${-rect.x}px`, ['--my' as string]: `${-rect.y}px` }}
       data-inactive={!isFocused}
       data-maximized={maximized}
       data-snap={snap ?? undefined}
@@ -229,7 +232,7 @@ export const Window = memo(function Window({ id }: { id: AppId }) {
     >
       <div className="win-frame bg-win">
         <div
-          className="flex items-center h-9 shrink-0 select-none"
+          className="win-titlebar flex items-center h-9 shrink-0 select-none"
           style={{ touchAction: 'none' }}
           onPointerDown={startDrag}
           onDoubleClick={(e) => {
@@ -253,9 +256,15 @@ export const Window = memo(function Window({ id }: { id: AppId }) {
             </button>
           </div>
         </div>
-        <div className="flex-1 min-h-0 relative">
+        <div
+          className="flex-1 min-h-0 relative"
+          onScrollCapture={(e) => {
+            const t = e.target as HTMLElement;
+            if (ref.current && t.scrollHeight > t.clientHeight) ref.current.dataset.scrolled = String(t.scrollTop > 2);
+          }}
+        >
           <ErrorBoundary name={meta.title}>
-            <Suspense fallback={<AppLoading />}>
+            <Suspense fallback={<AppLoading id={id} />}>
               <App params={win.params} nonce={win.nonce} />
             </Suspense>
           </ErrorBoundary>
