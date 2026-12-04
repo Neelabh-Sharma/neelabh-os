@@ -27,6 +27,8 @@ const COMMANDS: Record<string, string> = {
   github: 'Open GitHub profile in a new tab',
   linkedin: 'Open LinkedIn profile in a new tab',
   neofetch: 'System summary',
+  ai: 'Open Neelabh AI Studio · `ai <question>` asks it',
+  games: 'Open the Game Center · `games snake`',
   open: 'Open an app · `open projects`',
   theme: 'Switch theme · `theme light` / `theme dark`',
   wallpaper: 'Next wallpaper · `wallpaper tide`',
@@ -378,6 +380,24 @@ export default function Terminal({ mobile }: AppProps) {
           </span>
         );
         break;
+      case 'ai':
+        s.openApp('ai', arg ? { prompt: arg } : undefined);
+        out = (
+          <span>
+            Opening <span className="c-acc">Neelabh AI Studio</span>…{arg ? <M> Your question is ready in the message box — press Enter to send.</M> : null}
+          </span>
+        );
+        break;
+      case 'games': {
+        const g = ['snake', '2048', 'tictactoe', 'memory'].find((x) => x === arg.toLowerCase().replace(/[^a-z0-9]/g, ''));
+        if (arg && !g) {
+          out = <span className="c-bad">games: unknown game “{arg}”. Try snake, 2048, tictactoe or memory.</span>;
+          break;
+        }
+        s.openApp('games', g ? { game: g } : undefined);
+        out = <span>Opening the Game Center{g ? ` → ${g}` : ''}…</span>;
+        break;
+      }
       case 'neofetch':
         out = <Neofetch />;
         break;
@@ -571,6 +591,12 @@ export default function Terminal({ mobile }: AppProps) {
         if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true });
       }}
     >
+      <div className="flex items-end gap-1 px-2 pt-1.5 bg-black/40 border-b border-white/5 shrink-0 select-none" aria-hidden="true">
+        <div className="flex items-center gap-2 h-8 px-3 rounded-t-md bg-[var(--term-bg)] text-[12px] text-[#d4d7de] border border-b-0 border-white/10 -mb-px font-sans">
+          <span className="c-cmd">❯</span> neelabh@portfolio: ~
+        </div>
+        <div className="ml-auto pb-1.5 pr-1 text-[11px] text-[#8b949e] font-sans">nsh · UTF-8</div>
+      </div>
       <div ref={scrollRef} className="flex-1 min-h-0 scroll-area px-4 pt-3 pb-4 select-text" role="log" aria-live="polite" aria-label="Terminal output">
         {lines.map((l) => (
           <div key={l.id} className="whitespace-pre-wrap break-words">

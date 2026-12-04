@@ -49,6 +49,39 @@ function ProjectGlyph({ p, size = 44 }: { p: Project; size?: number }) {
   );
 }
 
+/** Card cover: the project's real architecture flow at a glance, on its accent colour. */
+function ProjectCover({ p }: { p: Project }) {
+  const stages = p.diagrams[0]?.stages ?? [];
+  return (
+    <div
+      className="relative aspect-[16/6] overflow-hidden border-b border-line"
+      style={{
+        background: `radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, ${p.accent} 34%, transparent), transparent 60%), linear-gradient(160deg, color-mix(in srgb, ${p.accent} 14%, var(--card)), var(--card))`,
+      }}
+    >
+      <div className="absolute inset-0 opacity-[0.35]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--fg) 22%, transparent) 1px, transparent 0)', backgroundSize: '14px 14px' }} aria-hidden="true" />
+      <div className="absolute left-4 top-4">
+        <ProjectGlyph p={p} size={38} />
+      </div>
+      {(p.status || p.metric) && (
+        <span className="absolute right-3 top-3 text-[11px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm" style={{ color: p.status ? 'var(--warn)' : p.accent, background: 'color-mix(in srgb, var(--win) 70%, transparent)', border: '1px solid var(--line-strong)' }}>
+          {p.status ?? `${p.metric!.value} ${p.metric!.label.toLowerCase()}`}
+        </span>
+      )}
+      <div className="absolute inset-x-4 bottom-3 flex items-center gap-1 min-w-0" aria-label={`Architecture: ${stages.map((x) => x.label).join(' to ')}`}>
+        {stages.map((st, i) => (
+          <Fragment key={st.label}>
+            {i > 0 && <LuChevronRight size={11} className="shrink-0 text-fg-3" aria-hidden="true" />}
+            <span className="min-w-0 truncate text-[10.5px] px-1.5 py-0.5 rounded-md text-fg-2" style={{ background: 'color-mix(in srgb, var(--win) 65%, transparent)', border: '1px solid var(--line)' }}>
+              {st.label}
+            </span>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Architecture / flow diagram drawn from data: stages left→right (top→bottom when narrow). */
 function FlowDiagram({ d, accent }: { d: Diagram; accent: string }) {
   return (
@@ -417,41 +450,28 @@ export default function Projects({ params, nonce }: AppProps) {
         ) : layout === 'grid' ? (
           <div className="grid gap-3 grid-cols-1 @[600px]:grid-cols-2 @[960px]:grid-cols-3">
             {list.map((p) => (
-              <button key={p.id} type="button" onClick={() => setSelected(p.id)} className="card lift text-left p-4 flex flex-col gap-3 relative overflow-hidden group">
-                <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full opacity-[0.14] blur-2xl transition-opacity group-hover:opacity-25" style={{ background: p.accent }} />
-                <div className="flex items-start gap-3 relative">
-                  <ProjectGlyph p={p} />
-                  <div className="min-w-0">
+              <button key={p.id} type="button" onClick={() => setSelected(p.id)} className="card lift text-left flex flex-col overflow-hidden group">
+                <ProjectCover p={p} />
+                <div className="p-4 flex flex-col gap-2.5 flex-1">
+                  <div>
                     <div className="text-[14px] font-semibold leading-snug">{p.name}</div>
-                    <div className="text-[12px] text-fg-2 mt-0.5 line-clamp-2">{p.tagline}</div>
+                    <div className="text-[12px] text-fg-2 mt-0.5 line-clamp-1">{p.tagline}</div>
                   </div>
-                </div>
-                <p className="text-[12.5px] text-fg-2 line-clamp-3 relative">{p.description}</p>
-                <div className="flex flex-wrap gap-1 relative">
-                  {p.tech.slice(0, 4).map((t) => (
-                    <span key={t} className="chip h-6 text-[11px]">
-                      {t}
+                  <p className="text-[12.5px] text-fg-2 line-clamp-3">{p.description}</p>
+                  <div className="flex gap-1 overflow-hidden mt-auto pt-1">
+                    {p.tech.slice(0, 3).map((t) => (
+                      <span key={t} className="chip h-6 text-[11px] shrink-0">
+                        {t}
+                      </span>
+                    ))}
+                    {p.tech.length > 3 && <span className="chip h-6 text-[11px] shrink-0">+{p.tech.length - 3}</span>}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-line">
+                    <span className="text-[11.5px] text-fg-3 truncate">{p.categories.map((c) => SHORT_CATEGORY[c]).join(' · ')}</span>
+                    <span className="text-[12px] text-accent inline-flex items-center gap-0.5 shrink-0">
+                      Case study <LuChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" />
                     </span>
-                  ))}
-                  {p.tech.length > 4 && <span className="chip h-6 text-[11px]">+{p.tech.length - 4}</span>}
-                </div>
-                <div className="flex items-center justify-between gap-2 mt-auto pt-1 relative">
-                  <span className="flex flex-wrap gap-1">
-                    {p.status ? (
-                      <span className="text-[11px] font-medium text-warn inline-flex items-center gap-1">
-                        <LuFileClock size={12} /> {p.status}
-                      </span>
-                    ) : p.metric ? (
-                      <span className="text-[12px] font-semibold" style={{ color: p.accent }}>
-                        {p.metric.value} {p.metric.label.toLowerCase()}
-                      </span>
-                    ) : (
-                      <span className="text-[11.5px] text-fg-3">{p.categories.map((c) => SHORT_CATEGORY[c]).join(' · ')}</span>
-                    )}
-                  </span>
-                  <span className="text-[12px] text-accent inline-flex items-center gap-0.5 opacity-80 group-hover:opacity-100">
-                    Case study <LuChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
+                  </div>
                 </div>
               </button>
             ))}

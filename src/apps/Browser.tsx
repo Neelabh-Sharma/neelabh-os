@@ -45,11 +45,14 @@ export default function Browser(_: AppProps) {
   const [visits, setVisits] = useState<Visit[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const now = useClock();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
 
   const visit = (url: string, title: string) => {
+    setLoading(true);
+    window.setTimeout(() => setLoading(false), 650);
     openExternal(url);
     setVisits((v) => [{ url, title, at: Date.now() }, ...v.filter((x) => x.url !== url)].slice(0, 6));
     setNotice(`Opened ${title} in a new browser tab.`);
@@ -104,6 +107,7 @@ export default function Browser(_: AppProps) {
         </button>
       </div>
 
+      {loading ? <div className="progress-indeterminate !h-[2px] !rounded-none shrink-0" role="progressbar" aria-label="Opening link" /> : <div className="h-[2px] shrink-0" />}
       <div key={reloadKey} className="flex-1 min-h-0 scroll-area relative" style={{ animation: 'fade 0.25s' }}>
         <div
           className="absolute inset-x-0 top-0 h-64 pointer-events-none"

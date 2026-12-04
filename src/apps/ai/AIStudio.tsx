@@ -166,7 +166,7 @@ function MessageRow({ m, isLast, canRegenerate, onRegenerate, onRetry }: { m: Me
 }
 
 /* ── Main app ───────────────────────────────────────────────────────────── */
-export default function AIStudio({ mobile }: AppProps) {
+export default function AIStudio({ mobile, params, nonce }: AppProps) {
   const chats = useChats((s) => s.chats);
   const activeId = useChats((s) => s.activeId);
   const { newChat, select, rename, remove, clear, update, addExamples } = useChats.getState();
@@ -210,6 +210,14 @@ export default function AIStudio({ mobile }: AppProps) {
   }, [checkConfig]);
 
   useEffect(() => storage.set(SETTINGS_KEY, settings), [settings]);
+
+  // Prefill from other apps (e.g. the terminal's `ai <question>`). The person still chooses to send.
+  useEffect(() => {
+    if (params?.prompt) {
+      setInput(params.prompt);
+      inputRef.current?.focus();
+    }
+  }, [params?.prompt, nonce]);
 
   // Close the settings popover on outside click or Escape.
   useEffect(() => {

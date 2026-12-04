@@ -5,6 +5,7 @@ import { useResume } from '../lib/resume';
 import { profile, education, experience, skills, achievements } from '../data/profile';
 import { projects } from '../data/projects';
 import { config } from '../config';
+import { PdfViewer } from '../components/PdfViewer';
 import { Button, LinkButton, Segmented, Spinner } from '../components/ui';
 
 /** A web resume generated from the same data as the rest of the site — clearly labelled, never presented as the PDF. */
@@ -108,19 +109,25 @@ function printWebResume(node: HTMLElement | null) {
 export default function Resume(_: AppProps) {
   const { status, url, fileName } = useResume();
   const [view, setView] = useState<'pdf' | 'web'>('pdf');
-  const pdfFrame = useRef<HTMLIFrameElement>(null);
   const webRef = useRef<HTMLDivElement>(null);
   const showing = status === 'available' ? view : 'web';
 
   const print = () => {
     if (showing === 'pdf') {
-      try {
-        pdfFrame.current?.contentWindow?.focus();
-        pdfFrame.current?.contentWindow?.print();
-      } catch {
-        // Cross-origin or built-in viewer without print access: open the PDF so the browser's own print works.
-        window.open(url, '_blank', 'noopener');
-      }
+      // Print the original PDF through the browser's own viewer in a hidden frame.
+      const f = document.createElement('iframe');
+      f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      f.src = url;
+      f.onload = () => {
+        try {
+          f.contentWindow?.focus();
+          f.contentWindow?.print();
+        } catch {
+          window.open(url, '_blank', 'noopener');
+        }
+        window.setTimeout(() => f.remove(), 60_000);
+      };
+      document.body.appendChild(f);
     } else printWebResume(webRef.current?.firstElementChild as HTMLElement | null);
   };
 
@@ -186,7 +193,7 @@ export default function Resume(_: AppProps) {
             <Spinner />
           </div>
         ) : showing === 'pdf' ? (
-          <iframe ref={pdfFrame} src={`${url}#view=FitH`} title={`${profile.name} resume PDF`} className="w-full h-full border-0 bg-white" />
+          <PdfViewer url={url} title={`${profile.name} resume`} />
         ) : (
           <div ref={webRef} className="h-full scroll-area p-4 @[640px]:p-8">
             <WebResume />

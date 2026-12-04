@@ -53,6 +53,9 @@ for (const [k, v] of Object.entries(process.env)) if (k.startsWith('VITE_')) env
 const resumePath = (env.VITE_RESUME_PATH || 'resume/Neelabh_Sharma_Resume.pdf').replace(/^\//, '');
 env.VITE_RESUME_AVAILABLE = fs.existsSync(path.join(root, 'public', resumePath)) ? 'true' : '';
 
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+
 // ── JS ─────────────────────────────────────────────────────────────────────────
 const t0 = Date.now();
 const js = await esbuild.build({
@@ -68,6 +71,22 @@ const js = await esbuild.build({
   legalComments: 'none',
   define: { 'import.meta.env': JSON.stringify(env), 'process.env.NODE_ENV': '"production"' },
   plugins: [
+    {
+      // Vite-style `import x from 'file?url'`: copy the file to assets/ and export its relative URL.
+      name: 'asset-url',
+      setup(b) {
+        b.onResolve({ filter: /\?url$/ }, async (args) => {
+          const r = await b.resolve(args.path.replace(/\?url$/, ''), { resolveDir: args.resolveDir, kind: 'import-statement' });
+          return { path: r.path, namespace: 'asset-url' };
+        });
+        b.onLoad({ filter: /.*/, namespace: 'asset-url' }, (args) => {
+          const name = path.basename(args.path);
+          fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
+          fs.copyFileSync(args.path, path.join(out, 'assets', name));
+          return { contents: `export default ${JSON.stringify(`./assets/${name}`)};`, loader: 'js' };
+        });
+      },
+    },
     {
       name: 'css-noop',
       setup(b) {
@@ -104,11 +123,10 @@ const css = (await esbuild.transform(compiler.build([...candidates]), { loader: 
 // ── HTML ───────────────────────────────────────────────────────────────────────
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/\s*<script type="module" src="\/src\/main.tsx"><\/script>/, '');
-html = html.replace('</head>', `<style>${css}</style>\n</head>`);
-html = html.replace('</body>', `<script>${jsCode}</script>\n</body>`);
+// Function replacers: the bundle may contain `$&`-style sequences that string replacement would expand.
+html = html.replace('</head>', () => `<style>${css}</style>\n</head>`);
+html = html.replace('</body>', () => `<script>${jsCode}</script>\n</body>`);
 
-fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(out, { recursive: true });
 fs.cpSync(path.join(root, 'public'), out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
