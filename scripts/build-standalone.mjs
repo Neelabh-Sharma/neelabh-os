@@ -82,7 +82,14 @@ const js = await esbuild.build({
         b.onLoad({ filter: /.*/, namespace: 'asset-url' }, (args) => {
           const name = path.basename(args.path);
           fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
-          fs.copyFileSync(args.path, path.join(out, 'assets', name));
+          if (/\.m?js$/.test(name)) {
+            // Re-emit JS assets as pure ASCII (escapes raw control bytes some hosts reject).
+            let code = esbuild.transformSync(fs.readFileSync(args.path, 'utf8'), { loader: 'js', format: 'esm', charset: 'ascii', minify: true, legalComments: 'none' }).code;
+            // Raw control bytes can survive inside template literals; \xNN is equivalent there (no String.raw use).
+            // eslint-disable-next-line no-control-regex
+            code = code.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`);
+            fs.writeFileSync(path.join(out, 'assets', name), code);
+          } else fs.copyFileSync(args.path, path.join(out, 'assets', name));
           return { contents: `export default ${JSON.stringify(`./assets/${name}`)};`, loader: 'js' };
         });
       },
