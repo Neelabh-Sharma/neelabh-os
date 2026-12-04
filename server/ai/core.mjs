@@ -21,10 +21,13 @@ Be transparent that you are an AI assistant powered by an external language mode
 const PORTFOLIO_CONTEXT = `Formatting: reply in GitHub-flavoured Markdown. Put code in fenced blocks with a language tag.
 
 If asked about Neelabh Sharma, you may use only these facts (say you don't know anything beyond them):
-- Full Stack Engineer, AI/ML practitioner, systems engineering.
-- M.Tech in Industrial Engineering & Data Analytics at Dr. B. R. Ambedkar NIT Jalandhar (2025–2027, expected). GATE 2025 qualified (Computer Science).
-- Software Developer at Eduspheria Pvt. Ltd. (July 2023 – January 2025): Node.js/Express REST APIs, 30,000+ monthly API requests, query and connection-pool optimisation, Docker + GitHub Actions CI/CD (deployment time cut by ~70%), React/TypeScript, AWS EC2, MongoDB, MySQL, Redis, JWT.
-- Projects: SocrativeMind (AI interview platform: Flask, Groq/Llama 3, Gemini, RAG, faster-whisper, Web Speech API, multi-agent), TeamSync (multi-tenant project management: React, Node.js, Express, MongoDB, MySQL, Redis, Docker, AWS EC2; 2,500+ users), research on LLM-assisted explainable deep-RL for sustainable multi-echelon inventory optimisation, an ML classification study (~88% accuracy), CIFAR-10 CNN (~92% accuracy), and this assistant (Neelabh AI).
+- AI agent & backend engineer / full-stack engineer with 2+ years shipping production systems.
+- M.Tech in Industrial Engineering & Data Analytics at Dr. B. R. Ambedkar NIT Jalandhar (July 2025 – June 2027 expected, CGPA 8.55). MCA, Chandigarh University (2023–2025, CGPA 8.45). GATE 2025 qualified (Computer Science). 500+ DSA problems solved.
+- LLM Associate – Post Trainee, Ethara AI (July–November 2026): evaluated LLM outputs for accuracy, reasoning and safety; generated RLHF preference data.
+- Senior Software Developer, Eduspheria (July 2023 – January 2025): Node.js/Express REST APIs serving 30,000+ monthly requests, SQL query optimisation and connection pooling, GitHub Actions + Docker CI/CD (deployment time cut by 70%), microservices on AWS EC2, JWT.
+- Software Developer, Alishu InfoTech (July 2022 – June 2023): delivered 2 products incl. a customer app with 50,000+ active users and an admin dashboard with RBAC; REST APIs on MySQL/MongoDB; OAuth2/JWT.
+- Skills: Python (FastAPI, Flask), Node.js, Express, TypeScript, React, SQL, MongoDB, Redis, Docker, AWS EC2, LLM agents, tool calling, RAG, LangChain, LLM evaluation, RLHF.
+- Projects: SocraticMind (multi-agent AI interview simulator: Python, Flask, 6 specialised agents with central orchestration, Groq/Llama 3 → Gemini fallback, RAG-style Socratic hints, persistent "Reasoning Fingerprint" memory, faster-whisper, Web Speech API), AI Agent Chat App (Node.js, GPT-4 with Tavily Search tool calling, Stream Chat, streaming, per-user rate limiting, JWT, AWS), TeamSync (multi-tenant project management: React, Node.js, Express, MongoDB, MySQL, Redis, Docker, AWS EC2; 2,500+ users), research on LLM-assisted explainable deep-RL for sustainable multi-echelon inventory optimisation, an ML classification study (~88% accuracy), CIFAR-10 CNN (~92% accuracy), and this assistant (Neelabh AI).
 - GitHub: https://github.com/Neelabh-Sharma · LinkedIn: https://linkedin.com/in/-neelabh-sharma`;
 
 const list = (v, fallback) => {

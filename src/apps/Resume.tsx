@@ -143,12 +143,20 @@ export default function Resume(_: AppProps) {
         <div className="flex gap-1.5 ml-auto">
           {status === 'available' && (
             <>
-              <a href={url} download={fileName} className="btn btn-accent">
-                <LuDownload size={15} /> Download
-              </a>
-              <LinkButton href={url} variant="ghost">
-                <LuExternalLink size={15} /> <span className="hidden @[560px]:inline">Open</span>
-              </LinkButton>
+              {config.sandboxed ? (
+                <LinkButton href={url} variant="accent">
+                  <LuExternalLink size={15} /> Open PDF
+                </LinkButton>
+              ) : (
+                <>
+                  <a href={url} download={fileName} className="btn btn-accent">
+                    <LuDownload size={15} /> Download
+                  </a>
+                  <LinkButton href={url} variant="ghost">
+                    <LuExternalLink size={15} /> <span className="hidden @[560px]:inline">Open</span>
+                  </LinkButton>
+                </>
+              )}
             </>
           )}
           {!config.sandboxed && (

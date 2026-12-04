@@ -7,7 +7,7 @@ import { AppIcon } from './AppIcon';
 import { cn } from '../lib/utils';
 import { play } from '../lib/sound';
 
-const QUICK = ['SocrativeMind', 'RAG', 'Docker', 'Experience', 'Reinforcement learning', 'Resume'];
+const QUICK = ['SocraticMind', 'RAG', 'Docker', 'Experience', 'Reinforcement learning', 'Resume'];
 
 function EntryIcon({ e }: { e: SearchEntry }) {
   if (e.kind === 'App') return <AppIcon id={e.app} size={24} />;

@@ -100,11 +100,11 @@ Model IDs change over time. Check your provider's model list and override `*_MOD
 
 ## Content you should add / review
 
-1. **Resume PDF** → `public/resume/Neelabh_Sharma_Resume.pdf`, then rebuild.
-2. **Contact email + form endpoint** → set the two env vars in Netlify/Vercel.
-3. **Exact repo / demo links** → `src/data/projects.ts` (`repo`, `demo`). Until set, project buttons search the GitHub profile.
-5. **Case-study narrative** — problem, motivation, contribution and challenge/solution text in `src/data/projects.ts` was written from the stack and features you provided. Check it matches what you actually did, and remove the "Manuscript under review" status if that's not accurate.
-4. **Philosophy & interests** text in `src/data/profile.ts` was written from the brief — edit to your own voice.
+Done: resume PDF (`public/resume/`), contact email and Formspree form (defaults in `src/config.ts`).
+
+1. **Exact repo / demo links** → `src/data/projects.ts` (`repo`, `demo`). Until set, project buttons search the GitHub profile.
+2. **Case-study narrative** in `src/data/projects.ts` — check it matches what you did; remove "Manuscript under review" if not accurate.
+3. **Philosophy & interests** text in `src/data/profile.ts` — edit to your own voice.
 
 All portfolio content lives in `src/data/`.
 

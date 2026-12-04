@@ -94,7 +94,7 @@ export default function About({ params, nonce }: AppProps) {
               {[
                 { k: 'Monthly API requests handled', v: '30,000+', icon: <LuServer size={16} /> },
                 { k: 'Deployment time reduced', v: '~70%', icon: <LuSparkles size={16} /> },
-                { k: 'Industry experience', v: '1.5 yrs', icon: <LuBriefcase size={16} /> },
+                { k: 'Active users on a shipped app', v: '50,000+', icon: <LuBriefcase size={16} /> },
               ].map((s) => (
                 <div key={s.k} className="card p-4 flex items-center gap-3">
                   <span className="w-9 h-9 rounded-lg bg-accent/15 text-accent grid place-items-center">{s.icon}</span>
@@ -104,7 +104,7 @@ export default function About({ params, nonce }: AppProps) {
                   </span>
                 </div>
               ))}
-              <p className="text-[11.5px] text-fg-3 px-1">Figures from the Eduspheria role (Jul 2023 – Jan 2025).</p>
+              <p className="text-[11.5px] text-fg-3 px-1">From roles at Eduspheria (2023–2025) and Alishu InfoTech (2022–2023).</p>
             </aside>
           </div>
         )}

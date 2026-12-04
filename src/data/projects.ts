@@ -54,46 +54,92 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: 'socrativemind',
-    name: 'SocrativeMind',
-    tagline: 'AI-powered interview platform',
+    id: 'socraticmind',
+    name: 'SocraticMind',
+    tagline: 'Multi-agent AI interview simulator',
     description:
-      'An AI-powered interview preparation platform that simulates technical interviews and evaluates candidates using multiple specialised AI agents, with speech and text interaction and AI-generated feedback.',
+      'An AI-powered interview platform that simulates technical interviews with 6 specialised AI agents, a Groq/Llama 3 → Gemini fallback chain, RAG-style Socratic hints and a persistent “Reasoning Fingerprint” memory that adapts difficulty across sessions.',
     categories: ['Artificial Intelligence', 'Full Stack Development', 'Backend Engineering'],
-    tech: ['Python', 'Flask', 'Groq', 'Llama 3', 'Gemini', 'RAG', 'Speech processing', 'faster-whisper', 'Web Speech API'],
+    tech: ['Python', 'Flask', 'Groq', 'Llama 3', 'Gemini', 'RAG', 'Multi-agent orchestration', 'faster-whisper', 'Web Speech API'],
     accent: '#8b5cf6',
     overview:
-      'SocrativeMind simulates technical interviews. Multiple specialised AI agents run the interview, evaluate the candidate’s answers and generate feedback. Candidates can respond by speaking or typing.',
+      'SocraticMind simulates technical interviews. Six specialised AI agents, coordinated by a central orchestration layer, run the interview, evaluate the candidate’s answers and generate feedback. Candidates answer by voice or text, get Socratic hints instead of answers, and each session adapts to what the system has learned about how they reason.',
     problem:
-      'Realistic interview practice usually needs another person to ask relevant questions, follow up on answers and give structured feedback. Static question banks don’t adapt to what a candidate actually says.',
+      'Realistic interview practice usually needs another person to ask relevant questions, follow up on answers and give structured feedback. Static question banks don’t adapt to what a candidate actually says, and a single-model app stops working the moment that provider has an outage.',
     motivation:
-      'Make adaptive, on-demand mock interviews available to any candidate, with spoken answers supported and feedback that responds to the candidate’s actual answers.',
+      'Make adaptive, on-demand mock interviews available to any candidate — interviews that guide with Socratic questioning, remember how someone reasons, and stay up even when one model provider fails.',
     diagrams: [
       {
         title: 'System architecture',
         stages: [
           { label: 'Candidate', items: ['Browser UI', 'Voice via Web Speech API', 'Text answers'] },
-          { label: 'Flask backend', items: ['Interview session', 'Agent orchestration', 'Speech-to-text with faster-whisper'] },
-          { label: 'AI agents', items: ['Interview simulation', 'Response evaluation', 'Feedback generation'] },
-          { label: 'Models & context', items: ['Llama 3 on Groq', 'Gemini', 'RAG retrieval'] },
+          { label: 'Flask backend', items: ['Central orchestration layer', 'Speech-to-text with faster-whisper', 'Session state'] },
+          { label: '6 specialised agents', items: ['Interview simulation', 'Response evaluation', 'Feedback & Socratic hints'] },
+          { label: 'Models & memory', items: ['Groq / Llama 3 → Gemini fallback', 'RAG-style retrieval', '“Reasoning Fingerprint” memory'] },
         ],
       },
     ],
-    features: ['AI-driven interview simulation.', 'Multiple specialised AI agents.', 'Speech and text-based interaction.', 'Candidate response evaluation.', 'AI-generated feedback.'],
+    features: [
+      'AI-driven interview simulation.',
+      '6 specialised AI agents coordinated by a central orchestration layer.',
+      'Multi-model fallback chain: Groq/Llama 3 → Gemini.',
+      'RAG-style retrieval for Socratic hints.',
+      'Persistent “Reasoning Fingerprint” memory that adapts difficulty across sessions.',
+      'Speech and text-based interaction, with response evaluation and AI-generated feedback.',
+    ],
     implementation: [
-      { title: 'Backend', body: 'A Python/Flask service manages the interview session and coordinates the agents.' },
-      { title: 'Language models', body: 'Llama 3 served through Groq and Google Gemini power the agents.' },
-      { title: 'Retrieval-augmented generation', body: 'Relevant context is retrieved and added to the agents’ prompts so questions and evaluations are grounded rather than generic.' },
+      { title: 'Multi-agent backend', body: 'A Python/Flask backend with 6 specialised agents coordinated through a central orchestration layer.' },
+      { title: 'Model fallback', body: 'Requests go to Llama 3 on Groq first and fall back to Gemini, so interview sessions keep running when a model provider fails.' },
+      { title: 'Retrieval & memory', body: 'A RAG-style retrieval layer supplies Socratic hints; a persistent “Reasoning Fingerprint” user memory adapts interview difficulty across sessions.' },
       { title: 'Speech', body: 'The Web Speech API handles voice in the browser; faster-whisper provides speech-to-text processing.' },
     ],
-    contribution: ['Designed and built the platform: Flask backend, multi-agent workflow, RAG pipeline and speech handling.'],
+    contribution: ['Architected the multi-agent LLM backend, engineered the multi-model fallback chain, and built the retrieval layer and Reasoning Fingerprint memory.'],
     challenges: [
-      { challenge: 'An interview needs fast turn-taking to feel conversational.', solution: 'Llama 3 on Groq for low-latency inference, with speech captured in the browser or transcribed by faster-whisper.' },
-      { challenge: 'Generic questions and feedback are of little use to a candidate.', solution: 'Retrieval-augmented generation supplies relevant context to the agents.' },
-      { challenge: 'One prompt doing everything is hard to control.', solution: 'Separate agents with focused jobs — simulation, evaluation, feedback — coordinated by the backend.' },
+      { challenge: 'A single model provider is a single point of failure mid-interview.', solution: 'A Groq/Llama 3 → Gemini fallback chain keeps sessions running when a provider fails.' },
+      { challenge: 'Generic questions and hints are of little use to a candidate.', solution: 'RAG-style retrieval grounds Socratic hints, and the Reasoning Fingerprint memory adapts difficulty to the individual across sessions.' },
+      { challenge: 'One prompt doing everything is hard to control.', solution: 'Six agents with focused jobs, coordinated by a central orchestration layer.' },
+    ],
+    metrics: [{ label: 'Specialised AI agents', value: '6' }],
+    outcomes: ['A working interview simulator that accepts voice or text answers, gives Socratic hints, and adapts difficulty across sessions.', 'Sessions survive a model-provider failure through the fallback chain.'],
+  },
+  {
+    id: 'agent-chat',
+    name: 'AI Agent Chat App',
+    tagline: 'LLM-powered real-time messaging with tool calling',
+    description: 'A full-stack GPT-4 agent inside a real-time chat app that calls Tavily Search as an external tool to complete multi-step tasks, with streaming responses, conversation context, per-user rate limiting and JWT-protected endpoints.',
+    categories: ['Artificial Intelligence', 'Full Stack Development', 'Backend Engineering'],
+    tech: ['Node.js', 'OpenAI GPT-4', 'Tavily Search', 'Stream Chat', 'AWS', 'JWT', 'Tool calling'],
+    accent: '#ec4899',
+    overview:
+      'A real-time messaging app with an AI agent in the conversation. The agent runs on GPT-4 and calls Tavily Search as an external tool when a task needs current information, streaming its replies and keeping track of conversation context.',
+    problem: 'A chat model on its own can’t look things up, and multi-step tasks often need fresh information from the web. Exposing an LLM agent publicly also needs protection against abuse.',
+    motivation: 'Build an agent that can act — not just answer — inside a familiar real-time chat experience, with the safeguards a public service needs.',
+    diagrams: [
+      {
+        title: 'Agent architecture',
+        stages: [
+          { label: 'Chat client', items: ['Real-time messaging (Stream Chat)', 'Streaming replies'] },
+          { label: 'Node.js service', items: ['JWT-protected endpoints', 'Per-user rate limiting', 'Conversation context'] },
+          { label: 'Agent', items: ['OpenAI GPT-4', 'Tool / function calling'] },
+          { label: 'Tools', items: ['Tavily Search'] },
+        ],
+        note: 'Deployed on AWS.',
+      },
+    ],
+    features: ['GPT-4 agent that calls Tavily Search as an external tool.', 'Completes multi-step tasks.', 'Streaming responses.', 'Conversation context management.', 'Per-user rate limiting.', 'JWT-protected endpoints.'],
+    implementation: [
+      { title: 'Agent & tools', body: 'GPT-4 with tool calling decides when to call Tavily Search and uses the results to complete multi-step tasks.' },
+      { title: 'Real-time chat', body: 'Stream Chat provides the messaging layer; agent responses stream into the conversation.' },
+      { title: 'Backend', body: 'A Node.js service manages conversation context and integrates the external APIs.' },
+      { title: 'Security', body: 'Endpoints are protected with JWT, and per-user rate limiting guards against abuse.' },
+    ],
+    contribution: ['Shipped the full-stack agent: Node.js service, GPT-4 tool-calling loop, Tavily and Stream Chat integrations, rate limiting and JWT auth.'],
+    challenges: [
+      { challenge: 'Answers that need current information.', solution: 'Tavily Search exposed to GPT-4 as a tool the agent can call.' },
+      { challenge: 'A public LLM endpoint is easy to abuse and costly.', solution: 'Per-user rate limiting and JWT-protected endpoints.' },
     ],
     metrics: [],
-    outcomes: ['A working interview simulator that accepts voice or text answers and returns AI-generated evaluation and feedback.'],
+    outcomes: ['A working tool-calling agent in a real-time chat app, deployed on AWS.'],
   },
   {
     id: 'teamsync',

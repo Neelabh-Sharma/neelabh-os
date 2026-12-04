@@ -22,6 +22,7 @@ import type { AppProps } from './registry';
 import { useOS } from '../store/os';
 import { profile, education, experience, specializations, interests, achievements } from '../data/profile';
 import { useResume } from '../lib/resume';
+import { config } from '../config';
 import { projects } from '../data/projects';
 import { AppIcon } from '../os/AppIcon';
 import { Avatar, Button, CopyButton, ExtLink, Tag } from '../components/ui';
@@ -53,7 +54,7 @@ export function ResumeDownloadButton({ variant = 'accent', compact = false }: { 
   const { status, url, fileName } = useResume();
   if (status === 'available')
     return (
-      <a href={url} download={fileName} className={cn('btn', variant === 'accent' && 'btn-accent')}>
+      <a href={url} {...(config.sandboxed ? { target: '_blank', rel: 'noopener noreferrer' } : { download: fileName })} className={cn('btn', variant === 'accent' && 'btn-accent')}>
         <LuDownload size={15} /> {compact ? 'Resume' : 'Download resume'}
       </a>
     );
@@ -218,7 +219,7 @@ export default function ThisPC({ params, nonce }: AppProps) {
                 <h2 className="text-[13px] font-semibold mb-2">Folders</h2>
                 <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[820px]:grid-cols-4 gap-1">
                   <Folder label="Education" sub="M.Tech · NIT Jalandhar" onOpen={() => go('education')} />
-                  <Folder label="Experience" sub="Eduspheria · 2023–2025" onOpen={() => go('experience')} />
+                  <Folder label="Experience" sub={`${experience.length} roles · 2022–2026`} onOpen={() => go('experience')} />
                   <Folder label="Career interests" sub={`${interests.length} areas`} onOpen={() => go('interests')} />
                   <Folder label="Projects" sub={`${projects.length} projects`} onOpen={() => openApp('projects')} />
                 </div>
@@ -267,6 +268,7 @@ export default function ThisPC({ params, nonce }: AppProps) {
                     <div className="flex flex-wrap gap-1.5 mt-3">
                       <Tag>{e.period}</Tag>
                       <Tag color="var(--ok)">{e.status}</Tag>
+                      {e.grade && <Tag>{e.grade}</Tag>}
                     </div>
                   </div>
                 </section>
